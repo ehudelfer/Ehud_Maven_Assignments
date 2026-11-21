@@ -1,14 +1,13 @@
 from flask import Flask, render_template, request
 
 if __package__:
-    from .investment_calculator import calculate_investment
+    from .investment_calculator import MAX_INVESTMENT_YEARS, calculate_investment
 else:
-    from investment_calculator import calculate_investment
+    from investment_calculator import MAX_INVESTMENT_YEARS, calculate_investment
 
 app = Flask(__name__)
 
 FIELDS = ("starting_budget", "years", "monthly_investment", "annual_interest_rate")
-MAX_WEB_YEARS = 1000
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -28,8 +27,10 @@ def index():
             error = "Please enter valid numbers (years must be a whole number)."
         else:
             try:
-                if years > MAX_WEB_YEARS:
-                    raise ValueError(f"Investment duration cannot exceed {MAX_WEB_YEARS} years.")
+                if years > MAX_INVESTMENT_YEARS:
+                    raise ValueError(
+                        f"Investment duration cannot exceed {MAX_INVESTMENT_YEARS} years."
+                    )
                 final, yearly, contributions, interest = calculate_investment(
                     start, years, monthly, annual_rate
                 )
@@ -50,7 +51,11 @@ def index():
                 }
 
     return render_template(
-        "index.html", form=form, result=result, error=error, max_years=MAX_WEB_YEARS
+        "index.html",
+        form=form,
+        result=result,
+        error=error,
+        max_years=MAX_INVESTMENT_YEARS,
     )
 
 

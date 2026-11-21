@@ -27,13 +27,13 @@ requires an internet connection; the results and table work without it.
 
 The calculator compounds monthly, adding contributions at the end of each
 month. Inputs must be non-negative and finite, and the duration must be a
-positive whole number. The web form additionally limits the duration to 1000
-years to keep requests and rendered pages bounded.
+positive whole number between 1 and 100 years. The command-line program asks
+for all values again after invalid input.
 
 Run the tests from the repository root:
 
 ```powershell
-python Day04\test_investment_app.py
+python -m unittest discover -s Day04 -p "test_*.py"
 ```
 
 The tests cover the Flask app and both the Day03 and Day04 calculator copies.

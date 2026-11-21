@@ -3,6 +3,8 @@ import math
 import matplotlib.pyplot as plt
 import matplotlib.ticker as ticker
 
+MAX_INVESTMENT_YEARS = 100
+
 
 def calculate_investment(
     starting_budget: float,
@@ -37,6 +39,10 @@ def calculate_investment(
         raise ValueError("Investment duration must be a whole number of years.")
     if years <= 0:
         raise ValueError("Investment duration must be at least 1 year.")
+    if years > MAX_INVESTMENT_YEARS:
+        raise ValueError(
+            f"Investment duration cannot exceed {MAX_INVESTMENT_YEARS} years."
+        )
     if monthly_investment < 0:
         raise ValueError("Monthly contribution cannot be negative.")
     if annual_interest_rate < 0:
@@ -110,27 +116,30 @@ def main() -> None:
     print("      🌱 Compound Investment Growth Simulator     ")
     print("==================================================\n")
 
-    try:
-        starting_budget = float(input("Initial principal ($): "))
-        years = int(input("Investment horizon (years): "))
-        monthly_investment = float(input("Monthly contribution ($): "))
-        annual_interest_rate = float(input("Expected annual return (%): "))
+    while True:
+        try:
+            starting_budget = float(input("Initial principal ($): "))
+            years = int(
+                input(f"Investment horizon (years, maximum {MAX_INVESTMENT_YEARS}): ")
+            )
+            monthly_investment = float(input("Monthly contribution ($): "))
+            annual_interest_rate = float(input("Expected annual return (%): "))
 
-        (
-            final_budget,
-            yearly_budgets,
-            total_contributions,
-            total_interest_earned,
-        ) = calculate_investment(
-            starting_budget,
-            years,
-            monthly_investment,
-            annual_interest_rate,
-        )
-
-    except ValueError as error:
-        print(f"\n❌ Invalid input: {error}")
-        return
+            (
+                final_budget,
+                yearly_budgets,
+                total_contributions,
+                total_interest_earned,
+            ) = calculate_investment(
+                starting_budget,
+                years,
+                monthly_investment,
+                annual_interest_rate,
+            )
+        except ValueError as error:
+            print(f"\n❌ Invalid input: {error} Please enter the values again.\n")
+            continue
+        break
 
     print("\n--------------------------------------------------")
     print("                Year-End Portfolio                ")
