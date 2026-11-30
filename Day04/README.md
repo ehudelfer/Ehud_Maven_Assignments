@@ -12,6 +12,13 @@ with contributions.
 The result is an estimate based on a constant return; it does not account for
 fees, taxes, inflation, or changes in market returns.
 
+The web app accepts comma-grouped amounts (such as `1,000`) and an optional
+percent sign on a custom annual return (such as `5%`). Select a custom return,
+bank deposit (3.5% annually), or S&P 500 (9% annually); a custom rate is only
+needed for the first option. The chart compares the selected return with both
+presets. These constant rates are illustrative assumptions, not guaranteed
+returns or predictions; the summary and year-end table show the selected return.
+
 ## Running the web app
 
 Install the dependencies and start the web app from the repository root:

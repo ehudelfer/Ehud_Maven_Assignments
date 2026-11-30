@@ -1,5 +1,7 @@
 """Tests for the Flask investment application."""
 
+import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -28,6 +30,8 @@ class InvestmentAppTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         for field in self.values:
             self.assertIn(f'name="{field}"', text)
+        for field in ("starting_budget", "monthly_investment", "annual_interest_rate"):
+            self.assertRegex(text, rf'type="text"[^>]*name="{field}"')
         self.assertIn('name="years" step="1" min="1" max="100"', text)
         self.assertIn("<form", text)
         self.assertNotIn("Final Portfolio Value", text)
@@ -51,6 +55,99 @@ class InvestmentAppTests(unittest.TestCase):
         self.assertIn(
             '{ label: "Portfolio Value (with Interest)", data: [1000.0, 2395.08]', text
         )
+
+    def test_formatted_inputs_and_comparison_datasets(self):
+        response = self.client.post(
+            "/",
+            data={
+                **self.values,
+                "starting_budget": "1,000",
+                "monthly_investment": "100.00",
+                "annual_interest_rate": "5%",
+            },
+        )
+        text = response.get_data(as_text=True)
+        self.assertIn('value="1,000"', text)
+        self.assertIn('value="5%"', text)
+        self.assertIn(
+            '{ label: "Bank deposit (3.5%)", data: [1000.0, 2255.01]', text
+        )
+        self.assertIn(
+            '{ label: "S\\u0026P 500 (9%)", data: [1000.0, 2344.57]', text
+        )
+        self.assertIn("$2,255.01", text)
+        self.assertIn("$2,344.57", text)
+
+    def test_invalid_input_identifies_field_and_rejects_bad_grouping(self):
+        for field, value, label in (
+            ("starting_budget", "10,00", "Initial principal"),
+            ("monthly_investment", "1,2,3", "Monthly contribution"),
+            ("annual_interest_rate", "5%%", "Expected annual return"),
+            ("years", "1.5", "Investment horizon"),
+        ):
+            with self.subTest(field=field):
+                response = self.client.post("/", data={**self.values, field: value})
+                text = response.get_data(as_text=True)
+                self.assertIn(f"{label}: please enter valid numbers", text)
+                self.assertIn(f'value="{value}"', text)
+                self.assertNotIn("Final Portfolio Value", text)
+
+    def test_preset_can_be_selected_without_entering_a_return(self):
+        for option, final in (("bank", "$2,255.01"), ("sp500", "$2,344.57")):
+            with self.subTest(option=option):
+                response = self.client.post(
+                    "/",
+                    data={
+                        **self.values,
+                        "return_option": option,
+                        "annual_interest_rate": "",
+                    },
+                )
+                text = response.get_data(as_text=True)
+                self.assertIn(f'<option value="{option}" selected>', text)
+                self.assertIn(f"Final Portfolio Value<strong>{final}</strong>", text)
+                self.assertIn("Preset comparisons", text)
+
+    def test_comparison_chart_covers_a_30_year_horizon(self):
+        response = self.client.post("/", data={**self.values, "years": "30"})
+        text = response.get_data(as_text=True)
+        for label, rate in (("Bank deposit (3.5%)", 3.5), ("S\\u0026P 500 (9%)", 9)):
+            with self.subTest(label=label):
+                match = re.search(
+                    r'(?<=data: )\[[^]]+\]',
+                    text.split(f'{{ label: "{label}",', 1)[1],
+                )
+                self.assertIsNotNone(match)
+                values = json.loads(match.group())
+                self.assertEqual(len(values), 31)
+                for year in (0, 20, 30):
+                    monthly_rate = rate / 100 / 12
+                    growth = (1 + monthly_rate) ** (12 * year)
+                    expected = 1000 * growth + 100 * (growth - 1) / monthly_rate
+                    self.assertAlmostEqual(values[year], expected, delta=0.0051)
+
+    def test_invalid_return_option_is_rejected(self):
+        response = self.client.post("/", data={**self.values, "return_option": "other"})
+        text = response.get_data(as_text=True)
+        self.assertIn("Please select a valid return option.", text)
+        self.assertNotIn("Final Portfolio Value", text)
+
+    def test_unrepresentable_comparisons_do_not_hide_custom_result(self):
+        response = self.client.post(
+            "/",
+            data={
+                **self.values,
+                "starting_budget": "1e308",
+                "monthly_investment": "0",
+                "years": "100",
+                "annual_interest_rate": "0",
+            },
+        )
+        text = response.get_data(as_text=True)
+        self.assertIn("Final Portfolio Value", text)
+        self.assertIn("S&amp;P 500 (9%)", text)
+        self.assertIn("too large to calculate", text)
+        self.assertNotIn('{ label: "S\\u0026P 500 (9%)", data:', text)
 
     def test_invalid_posts_show_errors_and_preserve_entered_values(self):
         cases = [

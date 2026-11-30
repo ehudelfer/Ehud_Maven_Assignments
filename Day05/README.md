@@ -1,9 +1,9 @@
 # Day04 Investment Test Update
 
-The original combined Day04 test file was split into two focused suites. The
-calculator and Flask app. The command
-line program also displays an error and asks for all inputs again after invalid
-input. Both suites can be run from the repository root or from inside `Day04`.
+The original combined Day04 test file was split into two focused suites for the
+calculator and Flask app. The command-line program also displays an error and
+asks for all inputs again after invalid input. Both suites can be run from the
+repository root or from inside `Day04`.
 
 ## Initial prompt
 
