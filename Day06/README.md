@@ -65,11 +65,11 @@ python -m unittest discover -p "test_*.py"
 The tests use Python's built-in `unittest`; no separate pytest dependency is
 required.
 
-## ASSIGNMENT PROMPTS: PEER REVIEW QA AUDIT & FEATURE EXTENSION
+# Course Assignment Prompts: Peer Review QA Audit & Feature Extension
 
-================================================================================
-PART 1: QA & PEER-REVIEW AUDIT PROMPT
-================================================================================
+---
+
+## Part 1: QA & Peer-Review Audit Prompt
 
 Act as a Senior QA Engineer and Code Reviewer. Inspect this repository—specifically focusing on the `day04` (or `Day04`) folder—to audit the project for a peer-review course assignment.
 
@@ -87,9 +87,9 @@ Please perform the following steps in order:
    - If you find any issues (bugs, failing tests, unclear setup/run instructions, or unexplained clutter files like `__pycache__`), summarize them clearly and write a polite, constructive GitHub Issue (in Markdown, with a clear Title, Description, Steps to Reproduce, and Suggested Fix) ready for me to copy and paste onto the author's GitHub repository.
    - If everything runs cleanly with zero issues, propose a practical, high-value feature enhancement tailored to their `day04` project, and draft a polite GitHub Issue (Feature Request) ready to copy and paste.
 
-================================================================================
-PART 2: FEATURE EXTENSION & PROJECT UPGRADE PROMPT
-================================================================================
+
+## PART 2: FEATURE EXTENSION & PROJECT UPGRADE PROMPT
+
 
 Act as a Senior Python Full-Stack Developer. I need to complete the second part of my course assignment by extending my existing Compound Investment Growth Simulator project (`Day05/` or `Day04/`).
 
